@@ -1,6 +1,18 @@
 import time
 
+
+def validate_grid(grid):
+    if len(grid) != 9 or any(len(row) != 9 for row in grid):
+        raise ValueError("grid must be 9 rows of 9 cells")
+    for row in grid:
+        for cell in row:
+            if not isinstance(cell, int) or not 0 <= cell <= 9:
+                raise ValueError(f"cells must be integers 0-9 (0 = empty), got {cell!r}")
+
+
 def solve_sudoku(grid):
+    """Return the solved grid, or None if the puzzle has no solution."""
+    validate_grid(grid)
     values = {(i, j): str(grid[i][j]) if grid[i][j] != 0 else "123456789"
               for i in range(9) for j in range(9)}
     
@@ -42,8 +54,7 @@ def solve_sudoku(grid):
                 return result
         return None
 
-    reduced = reduce(values)
-    final = search(reduced)
+    final = search(values)
     if final:
         return [[int(final[(i, j)]) for j in range(9)] for i in range(9)]
     return None
